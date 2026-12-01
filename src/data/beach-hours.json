@@ -1,4 +1,70 @@
 {
+  "Santorini": {
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=36.39&longitude=25.46&start_date=1991-01-01&end_date=2020-12-31&hourly=precipitation%2Cis_day&models=era5&timezone=auto",
+    "sha256": "f51111138d47bf8a861abc4a47a3dbfc26463252f326e18c84968d8a28752323",
+    "months": [
+      {
+        "days": 930,
+        "light": 9300,
+        "dry": 7754
+      },
+      {
+        "days": 848,
+        "light": 9086,
+        "dry": 7673
+      },
+      {
+        "days": 930,
+        "light": 11160,
+        "dry": 10086
+      },
+      {
+        "days": 900,
+        "light": 11778,
+        "dry": 11150
+      },
+      {
+        "days": 930,
+        "light": 13020,
+        "dry": 12661
+      },
+      {
+        "days": 900,
+        "light": 13042,
+        "dry": 12968
+      },
+      {
+        "days": 930,
+        "light": 13020,
+        "dry": 13008
+      },
+      {
+        "days": 930,
+        "light": 12740,
+        "dry": 12729
+      },
+      {
+        "days": 900,
+        "light": 11233,
+        "dry": 11082
+      },
+      {
+        "days": 930,
+        "light": 10282,
+        "dry": 9714
+      },
+      {
+        "days": 900,
+        "light": 9578,
+        "dry": 8851
+      },
+      {
+        "days": 930,
+        "light": 9300,
+        "dry": 7813
+      }
+    ]
+  },
   "Tenerife": {
     "url": "https://archive-api.open-meteo.com/v1/archive?latitude=28.041389&longitude=-16.541944&start_date=1991-01-01&end_date=2020-12-31&hourly=precipitation%2Cis_day&models=era5&timezone=auto",
     "sha256": "9529a61ac3f3418bfa1eef512d8b95ea97320014d2a3573a25099e18062d319e",
@@ -461,6 +527,72 @@
       }
     ]
   },
+  "Cape Cod": {
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=41.67&longitude=-70.3&start_date=1991-01-01&end_date=2020-12-31&hourly=precipitation%2Cis_day&models=era5&timezone=auto",
+    "sha256": "166cfdb828b0145151876bac8796644415d1fa7c041a00382d3839cdb85a4bb3",
+    "months": [
+      {
+        "days": 930,
+        "light": 8544,
+        "dry": 7209
+      },
+      {
+        "days": 848,
+        "light": 9252,
+        "dry": 7798
+      },
+      {
+        "days": 930,
+        "light": 11038,
+        "dry": 9167
+      },
+      {
+        "days": 900,
+        "light": 12135,
+        "dry": 10274
+      },
+      {
+        "days": 930,
+        "light": 13371,
+        "dry": 11670
+      },
+      {
+        "days": 900,
+        "light": 13500,
+        "dry": 11966
+      },
+      {
+        "days": 930,
+        "light": 13950,
+        "dry": 12606
+      },
+      {
+        "days": 930,
+        "light": 12805,
+        "dry": 11251
+      },
+      {
+        "days": 900,
+        "light": 11080,
+        "dry": 9776
+      },
+      {
+        "days": 930,
+        "light": 10319,
+        "dry": 9027
+      },
+      {
+        "days": 900,
+        "light": 9000,
+        "dry": 7788
+      },
+      {
+        "days": 930,
+        "light": 8710,
+        "dry": 7276
+      }
+    ]
+  },
   "Miami": {
     "url": "https://archive-api.open-meteo.com/v1/archive?latitude=25.76&longitude=-80.19&start_date=1991-01-01&end_date=2020-12-31&hourly=precipitation%2Cis_day&models=era5&timezone=auto",
     "sha256": "d41c04c9f9a215566b9e240d3d9dd4f53d3471dd18cfa266983d030a607aaf69",
@@ -788,6 +920,72 @@
         "days": 930,
         "light": 10230,
         "dry": 7773
+      }
+    ]
+  },
+  "Rio de Janeiro": {
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=-22.91&longitude=-43.17&start_date=1991-01-01&end_date=2020-12-31&hourly=precipitation%2Cis_day&models=era5&timezone=auto",
+    "sha256": "5d1a9538749f54e3e6600a831048bceb3ee7e01c6040a28ab89331ee78c66ef3",
+    "months": [
+      {
+        "days": 930,
+        "light": 12090,
+        "dry": 7604
+      },
+      {
+        "days": 848,
+        "light": 11024,
+        "dry": 7551
+      },
+      {
+        "days": 930,
+        "light": 11786,
+        "dry": 7411
+      },
+      {
+        "days": 900,
+        "light": 9900,
+        "dry": 7191
+      },
+      {
+        "days": 930,
+        "light": 10230,
+        "dry": 8123
+      },
+      {
+        "days": 900,
+        "light": 9900,
+        "dry": 8553
+      },
+      {
+        "days": 930,
+        "light": 10230,
+        "dry": 8798
+      },
+      {
+        "days": 930,
+        "light": 10230,
+        "dry": 8756
+      },
+      {
+        "days": 900,
+        "light": 10686,
+        "dry": 8290
+      },
+      {
+        "days": 930,
+        "light": 11468,
+        "dry": 8486
+      },
+      {
+        "days": 900,
+        "light": 11989,
+        "dry": 7449
+      },
+      {
+        "days": 930,
+        "light": 12246,
+        "dry": 7596
       }
     ]
   },
@@ -1250,6 +1448,402 @@
         "days": 930,
         "light": 10864,
         "dry": 6934
+      }
+    ]
+  },
+  "Recife": {
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=-8.05&longitude=-34.88&start_date=1991-01-01&end_date=2020-12-31&hourly=precipitation%2Cis_day&models=era5&timezone=auto",
+    "sha256": "4270981034d3578b65e5e50a2e86756188ea5de59f1840edbbf8b24ac5335aa2",
+    "months": [
+      {
+        "days": 930,
+        "light": 11160,
+        "dry": 7459
+      },
+      {
+        "days": 848,
+        "light": 10176,
+        "dry": 6584
+      },
+      {
+        "days": 930,
+        "light": 11160,
+        "dry": 7083
+      },
+      {
+        "days": 900,
+        "light": 10800,
+        "dry": 6288
+      },
+      {
+        "days": 930,
+        "light": 11160,
+        "dry": 5953
+      },
+      {
+        "days": 900,
+        "light": 10800,
+        "dry": 5382
+      },
+      {
+        "days": 930,
+        "light": 11160,
+        "dry": 5666
+      },
+      {
+        "days": 930,
+        "light": 11160,
+        "dry": 6422
+      },
+      {
+        "days": 900,
+        "light": 10800,
+        "dry": 7043
+      },
+      {
+        "days": 930,
+        "light": 11812,
+        "dry": 8591
+      },
+      {
+        "days": 900,
+        "light": 11700,
+        "dry": 8890
+      },
+      {
+        "days": 930,
+        "light": 11751,
+        "dry": 8597
+      }
+    ]
+  },
+  "Salvador": {
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=-12.97&longitude=-38.5&start_date=1991-01-01&end_date=2020-12-31&hourly=precipitation%2Cis_day&models=era5&timezone=auto",
+    "sha256": "f74d7ea2b23cbce22b56d4f0148673e5bc3694bae743b17a03c080b01bef6dfd",
+    "months": [
+      {
+        "days": 930,
+        "light": 12090,
+        "dry": 9123
+      },
+      {
+        "days": 848,
+        "light": 10826,
+        "dry": 7464
+      },
+      {
+        "days": 930,
+        "light": 11160,
+        "dry": 7204
+      },
+      {
+        "days": 900,
+        "light": 10800,
+        "dry": 5470
+      },
+      {
+        "days": 930,
+        "light": 11160,
+        "dry": 5066
+      },
+      {
+        "days": 900,
+        "light": 10800,
+        "dry": 4399
+      },
+      {
+        "days": 930,
+        "light": 11160,
+        "dry": 5510
+      },
+      {
+        "days": 930,
+        "light": 11160,
+        "dry": 6207
+      },
+      {
+        "days": 900,
+        "light": 10800,
+        "dry": 7286
+      },
+      {
+        "days": 930,
+        "light": 11160,
+        "dry": 8559
+      },
+      {
+        "days": 900,
+        "light": 11624,
+        "dry": 8984
+      },
+      {
+        "days": 930,
+        "light": 11570,
+        "dry": 9382
+      }
+    ]
+  },
+  "Nice": {
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=43.7&longitude=7.27&start_date=1991-01-01&end_date=2020-12-31&hourly=precipitation%2Cis_day&models=era5&timezone=auto",
+    "sha256": "c7ea307f7e1e64636abeec5f7440edf4bfae422ac6cc7af02712a8af59dbf2d4",
+    "months": [
+      {
+        "days": 930,
+        "light": 8763,
+        "dry": 7524
+      },
+      {
+        "days": 848,
+        "light": 8903,
+        "dry": 7522
+      },
+      {
+        "days": 930,
+        "light": 11002,
+        "dry": 9295
+      },
+      {
+        "days": 900,
+        "light": 12293,
+        "dry": 9732
+      },
+      {
+        "days": 930,
+        "light": 13521,
+        "dry": 11109
+      },
+      {
+        "days": 900,
+        "light": 14400,
+        "dry": 12261
+      },
+      {
+        "days": 930,
+        "light": 14151,
+        "dry": 12637
+      },
+      {
+        "days": 930,
+        "light": 13020,
+        "dry": 11447
+      },
+      {
+        "days": 900,
+        "light": 11102,
+        "dry": 9279
+      },
+      {
+        "days": 930,
+        "light": 10309,
+        "dry": 8392
+      },
+      {
+        "days": 900,
+        "light": 8738,
+        "dry": 6944
+      },
+      {
+        "days": 930,
+        "light": 8114,
+        "dry": 6781
+      }
+    ]
+  },
+  "Da Nang": {
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=16.05&longitude=108.2&start_date=1991-01-01&end_date=2020-12-31&hourly=precipitation%2Cis_day&models=era5&timezone=auto",
+    "sha256": "880915d4cc6e12862397ad05d499e835eef352d024e14e91dea3cbc5c64585e2",
+    "months": [
+      {
+        "days": 930,
+        "light": 10230,
+        "dry": 5859
+      },
+      {
+        "days": 848,
+        "light": 9328,
+        "dry": 6514
+      },
+      {
+        "days": 930,
+        "light": 10915,
+        "dry": 8483
+      },
+      {
+        "days": 900,
+        "light": 11610,
+        "dry": 9435
+      },
+      {
+        "days": 930,
+        "light": 12090,
+        "dry": 9177
+      },
+      {
+        "days": 900,
+        "light": 11700,
+        "dry": 9348
+      },
+      {
+        "days": 930,
+        "light": 12090,
+        "dry": 9277
+      },
+      {
+        "days": 930,
+        "light": 12090,
+        "dry": 8742
+      },
+      {
+        "days": 900,
+        "light": 10821,
+        "dry": 6018
+      },
+      {
+        "days": 930,
+        "light": 11160,
+        "dry": 4558
+      },
+      {
+        "days": 900,
+        "light": 10800,
+        "dry": 4330
+      },
+      {
+        "days": 930,
+        "light": 10339,
+        "dry": 4135
+      }
+    ]
+  },
+  "Mombasa": {
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=-4.05&longitude=39.67&start_date=1991-01-01&end_date=2020-12-31&hourly=precipitation%2Cis_day&models=era5&timezone=auto",
+    "sha256": "56559947ab657ca8a0f6a2e30d221d3f250776f4e7beec03494ce548c092fe4a",
+    "months": [
+      {
+        "days": 930,
+        "light": 11160,
+        "dry": 9539
+      },
+      {
+        "days": 848,
+        "light": 10176,
+        "dry": 8920
+      },
+      {
+        "days": 930,
+        "light": 11160,
+        "dry": 7833
+      },
+      {
+        "days": 900,
+        "light": 10800,
+        "dry": 6069
+      },
+      {
+        "days": 930,
+        "light": 11160,
+        "dry": 5928
+      },
+      {
+        "days": 900,
+        "light": 10800,
+        "dry": 6934
+      },
+      {
+        "days": 930,
+        "light": 11160,
+        "dry": 7310
+      },
+      {
+        "days": 930,
+        "light": 11160,
+        "dry": 7330
+      },
+      {
+        "days": 900,
+        "light": 10800,
+        "dry": 7282
+      },
+      {
+        "days": 930,
+        "light": 11438,
+        "dry": 7608
+      },
+      {
+        "days": 900,
+        "light": 11626,
+        "dry": 7244
+      },
+      {
+        "days": 930,
+        "light": 11160,
+        "dry": 7890
+      }
+    ]
+  },
+  "Aqaba": {
+    "url": "https://archive-api.open-meteo.com/v1/archive?latitude=29.53&longitude=35.01&start_date=1991-01-01&end_date=2020-12-31&hourly=precipitation%2Cis_day&models=era5&timezone=auto",
+    "sha256": "fdfa79d110b9767f4dc02649322a6f982e8db20c2a8b361b428d376b929b13e5",
+    "months": [
+      {
+        "days": 930,
+        "light": 9907,
+        "dry": 9601
+      },
+      {
+        "days": 848,
+        "light": 9328,
+        "dry": 8997
+      },
+      {
+        "days": 930,
+        "light": 10982,
+        "dry": 10797
+      },
+      {
+        "days": 900,
+        "light": 11639,
+        "dry": 11595
+      },
+      {
+        "days": 930,
+        "light": 13020,
+        "dry": 12999
+      },
+      {
+        "days": 900,
+        "light": 12600,
+        "dry": 12600
+      },
+      {
+        "days": 930,
+        "light": 13020,
+        "dry": 13020
+      },
+      {
+        "days": 930,
+        "light": 12122,
+        "dry": 12119
+      },
+      {
+        "days": 900,
+        "light": 10876,
+        "dry": 10872
+      },
+      {
+        "days": 930,
+        "light": 10962,
+        "dry": 10921
+      },
+      {
+        "days": 900,
+        "light": 9290,
+        "dry": 9224
+      },
+      {
+        "days": 930,
+        "light": 9300,
+        "dry": 9178
       }
     ]
   },

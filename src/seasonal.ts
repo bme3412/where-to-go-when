@@ -28,6 +28,21 @@ export function accessFit(journey: Travel): number {
   };
   return (direction(journey.hours, journey.flights?.outbound) + direction(journey.returnHours, journey.flights?.inbound)) / 2;
 }
+/** Shortfall from the best month, in suitability, at which timing earns nothing. */
+export const TIMING_SHORTFALL = 0.3;
+/** Below this absolute suitability, timing credit shrinks proportionally. */
+export const TIMING_GATE = 0.5;
+/**
+ * Would another month at this place be clearly better? 1 when these dates are within reach of the
+ * place's best month (so a place that is good all year earns full credit), falling linearly to 0 at a
+ * shortfall of TIMING_SHORTFALL. Poor absolute conditions gate the credit, so the least-bad month of a
+ * bad place does not earn timing points, without counting weather quality a second time for good places.
+ */
+export function timingFit(months: readonly number[], historical: number, quality: number): number {
+  const best = Math.max(...months);
+  const relative = Math.max(0, Math.min(1, 1 - (best - historical) / TIMING_SHORTFALL));
+  return relative * Math.min(1, quality / TIMING_GATE);
+}
 const cache = new WeakMap<CityClimate, number[]>();
 export function seasonalScore(r: CityScore): CityScore {
   const experience = coastal.has(r.city.name) ? 'coast' : nature.has(r.city.name) ? 'nature' : 'sightseeing';
@@ -60,10 +75,8 @@ export function seasonalScore(r: CityScore): CityScore {
   }
   quality /= days || 1;
   historical /= days || 1;
-  // A nearly flat annual climate earns a neutral timing fit. Smooth ties over ten percentage points.
-  const timing = months.reduce((sum, month) => sum + Math.max(0, Math.min(1, 0.5 + (historical - month) / 0.1)), 0) / 12;
   const scale = r.tripCost ? 0.9 : 1;
-  const points = { experience: 45 * quality * scale, timing: 25 * timing * quality * scale,
+  const points = { experience: 45 * quality * scale, timing: 25 * timingFit(months, historical, quality) * scale,
     travel: 20 * Math.min(r.breakdown.fits.travel, accessFit(r.travel)) * scale, crowds: 10 * r.breakdown.fits.crowds * scale,
     cost: r.tripCost ? 10 * r.breakdown.fits.cost : 0 };
   return { ...r, score: Object.values(points).reduce((a, b) => a + b, 0), seasonal: { experience, points, dryDaylightHours: hourlyDays ? dryHours / hourlyDays : undefined } };

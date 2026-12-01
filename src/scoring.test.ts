@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { CITIES } from './data/cities';
 import { ORIGINS } from './data/origins';
 import { TZ } from './data/timezones';
-import { DAY, DEFAULT_WEIGHTS, DEFAULT_TEMPERATURE, WEIGHT_KEYS, comfortableDryChance, connectionFitPenalty, defaultTrip, easter, interp, matchesDestinationScope, normalizeWeights, rankCities, sampleDays, scoreCities, setWeight, thanksgiving, travel, tripEvents, validateTemperature, validateTrip } from './scoring';
+import { DAY, DEFAULT_WEIGHTS, DEFAULT_TEMPERATURE, TYPICAL_CROWDS, WEIGHT_KEYS, comfortableDryChance, crowdSeasons, connectionFitPenalty, defaultTrip, easter, interp, matchesDestinationScope, normalizeWeights, rankCities, sampleDays, scoreCities, setWeight, thanksgiving, travel, tripEvents, validateTemperature, validateTrip } from './scoring';
 import { band, destinationTime, displayedContributions, climateProvenance, rankingRouteLabel, scoreBreakdown } from './format';
 import { climateFor, climateLabel, climateSourceKind, CLIMATE_SOURCE, temperatureFrequency, wetDayFrequency, gridElevationMismatch, sharedGridHistory, climateResolutionLabel } from './climate';
 import { auditDestinations, auditRows, sourceCounts } from './audit';
@@ -85,7 +85,7 @@ describe('travel and scoring', () => {
       expect(result.rank).toBeGreaterThan(0);
       expect(result.climate.months).toHaveLength(12);
       expect(result.weatherPeriods.every(period => period.rain.source === 'historical')).toBe(true);
-      expect(result.crowd).toBe(0.5);
+      expect(crowdSeasons(result.city)).toBe(TYPICAL_CROWDS[result.city.lat < 0 ? 'south' : 'north']);
     }
   });
   it('ranks all 15 added cities using their validated historical climate', () => {
@@ -249,7 +249,7 @@ describe('travel and scoring', () => {
     const puertoVillamil = ranked.find(result => result.city.name === 'Puerto Villamil')!;
     // The Santa Cruz–Isabela boat transfer still leaves most of the trip as comfortable dry days.
     expect(puertoVillamil.comfortableDryDays).toBeGreaterThan(10);
-    expect(puertoVillamil.rank).toBe(17);
+    expect(puertoVillamil.rank).toBe(15);
     expect(puertoVillamil.breakdown.contributions.travel).toBeCloseTo(puertoVillamil.travel.factor * puertoVillamil.breakdown.weights.travel);
     expect(puertoVillamil.rank).toBeLessThan(ranked.find(result => result.city.name === 'Sapporo')!.rank);
     expect(scoreBreakdown(puertoVillamil, 'F')).toContain('Santa Cruz to Isabela by boat');
@@ -303,14 +303,25 @@ describe('travel and scoring', () => {
     }
   });
 
-  it('awards more crowd points to quieter destinations and half credit for neutral estimates', () => {
+  it('awards more crowd points to quieter destinations and typical levels for missing estimates', () => {
     const scores = results('2026-12-20', '2027-01-03');
     for (const { crowd, breakdown } of scores) {
       expect(breakdown.contributions.crowds).toBeCloseTo((1 - crowd) * breakdown.weights.crowds);
     }
     expect(scores.some(result => result.crowd < 0.5)).toBe(true);
     expect(scores.some(result => result.crowd > 0.5)).toBe(true);
-    expect(scores.some(result => result.crowd === 0.5)).toBe(true);
+    // Missing estimates take the documented hemisphere average for each month, not a fixed 0.5.
+    for (const hemisphere of ['north', 'south'] as const) {
+      expect(TYPICAL_CROWDS[hemisphere]).toHaveLength(12);
+      for (const level of TYPICAL_CROWDS[hemisphere]) {
+        expect(level).toBeGreaterThan(0.2);
+        expect(level).toBeLessThan(0.8);
+      }
+    }
+    const documented = CITIES.filter(city => city.lat >= 0 && (city.peak.length || city.shoulder.length));
+    expect(TYPICAL_CROWDS.north[4]).toBeCloseTo(documented.reduce((sum, city) => sum + crowdSeasons(city)[4], 0) / documented.length);
+    expect(crowdSeasons(destination('Chicago'))).toBe(TYPICAL_CROWDS.north);
+    expect(crowdSeasons(destination('Santiago'))).toBe(TYPICAL_CROWDS.south);
   });
 
   it('requires half a modeled day at the destination for a same-day trip', () => {
