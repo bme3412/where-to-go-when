@@ -83,7 +83,8 @@ The bundled **1991–2020** baseline covers 234 reference points, including all 
 
 - **Nearby observations:** NOAA NCEI [GHCN-Daily Version 3](https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily), [dataset DOI](https://doi.org/10.7289/V5D21VHZ), plus **Source: MeteoSwiss**, [SwissMetNet historical daily observations](https://opendatadocs.meteoswiss.ch/a-data-groundbased/a1-automatic-weather-stations) for Interlaken station INT.
 - **Regional fallback:** [NASA POWER / MERRA-2](https://power.larc.nasa.gov/docs/methodology/) at the destination coordinate. Native 0.5° latitude × 0.625° longitude grid; `T2M_MAX`, `T2M_MIN` (°C) and `PRECTOTCORR` (mm/day), Local Solar Time. Data provided by the NASA POWER Project at NASA Langley Research Center.
-- **Reference elevations:** [Copernicus DEM GLO-90, 2021](https://doi.org/10.5270/ESA-c5d3d65) via [Open-Meteo](https://open-meteo.com/en/docs/elevation-api), 90 m resolution. Used for station screening, not temperature adjustment.
+- **Reference elevations:** [Copernicus DEM GLO-90, 2021](https://doi.org/10.5270/ESA-c5d3d65) via [Open-Meteo](https://open-meteo.com/en/docs/elevation-api), 90 m resolution. Used for station screening and the grid elevation adjustment.
+- **Grid temperature adjustment:** grid daily highs and lows are shifted to the reference elevation at 6.5 °C/km, and highs get a fixed offset for the grid's cold bias measured against the station-backed destinations (+1.9 °C within 25° of the equator, +0.8 °C elsewhere). Across 60 station-backed places, mean error in monthly mean highs falls from 1.85 °C to 1.06 °C, with the offset scored leave-one-out. Lima is excluded because of its coastal inversion. Grid precipitation is unchanged.
 
 To add locations without refreshing existing climate records, add their coordinates to `data/climate-locations.json` and run `python3 scripts/import-stations.py --only Berlin --only Vienna` with the new names. New destinations use a neutral crowd baseline until seasonal crowd estimates are configured.
 
@@ -121,13 +122,15 @@ Rebuild from the cached source responses or fetch missing ones (Python standard 
 
 ```sh
 python3 scripts/import-stations.py
+python3 scripts/adjust-grid-elevation.py --benchmark
+python3 scripts/adjust-grid-elevation.py
 python3 -m unittest discover -s scripts
 python3 scripts/audit-climate.py
 npm test
 npm run build
 ```
 
-`import-stations.py` reuses the NASA importer and caches; it is the final dataset entry point. `import-climate.py` alone creates a grid-only intermediate dataset and must be followed by the station importer before building. Remove cached files only for intentional refreshes. A failed download or validation aborts rather than silently degrading a source. Coordinates live in `data/climate-locations.json`.
+`import-stations.py` reuses the NASA importer and caches. `adjust-grid-elevation.py` must run after it, including after `--only` imports, because the station importer writes unadjusted grid temperatures; it rebuilds adjusted values from the cached raw series, so reruns are safe. Its `--benchmark` mode fails if either adjustment step stops reducing error, or if the fitted offsets drift from its constants. `import-climate.py` alone creates a grid-only intermediate dataset and must be followed by the station importer before building. Remove cached files only for intentional refreshes. A failed download or validation aborts rather than silently degrading a source. Coordinates live in `data/climate-locations.json`.
 
 ## Scoring model
 

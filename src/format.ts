@@ -231,13 +231,35 @@ function originalSourceFile(file: NonNullable<ClimateSource['rawInputs']>[number
   return `<li><a href="${escapeHtml(file.sourcePage ?? file.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(file.label)} ↗</a><small>Retrieved ${escapeHtml(file.retrieved.slice(0, 10))} · SHA-256 <code>${file.sha256}</code></small>${request}</li>`;
 }
 
+/** Signed °C with one decimal; −0.0 and +0.0 collapse to 0. */
+export function signedDegrees(value: number): string {
+  const rounded = Math.round(value * 10) / 10;
+  return rounded === 0 ? '0 °C' : `${rounded > 0 ? '+' : '−'}${Math.abs(rounded).toFixed(1)} °C`;
+}
+
+function elevationNote(climate: CityClimate): string {
+  const source = climate.sources.temperature;
+  if (source.kind !== 'grid' || !source.gridAdjustment) return '';
+  const { elevationDeltaC, lapseRateCPerKm, excludedReason } = source.gridAdjustment;
+  if (excludedReason) return ` Temperatures are not adjusted: ${escapeHtml(excludedReason)}`;
+  return ` Grid temperatures are shifted ${signedDegrees(elevationDeltaC)} to this elevation at ${lapseRateCPerKm} °C per km; coasts, inversions and valleys may still differ.`;
+}
+
+/** One-line description of a grid temperature adjustment, or '' when none applies. */
+export function gridAdjustmentSummary(source: ClimateSource): string {
+  if (source.kind !== 'grid' || !source.gridAdjustment) return '';
+  const { elevationDeltaC, highBiasOffsetC, excludedReason } = source.gridAdjustment;
+  if (excludedReason) return 'Not adjusted (reviewed exception).';
+  return `Daily highs and lows shifted ${signedDegrees(elevationDeltaC)} for elevation; highs another ${signedDegrees(highBiasOffsetC)} for the grid’s measured cold bias.`;
+}
+
 export function climateProvenance(climate: CityClimate): string {
   const mismatch = gridElevationMismatch(climate);
   const displayedInputs = new Set<string>();
   const shared = sharedGridHistory(climate);
   const locality = climate.referenceLabel ?? climate.name;
   return `<section class="climate-provenance" aria-label="Climate data sources"><h3>Climate data · 1991–2020</h3><p class="source-intro"><strong>${escapeHtml(locality)}</strong><br>${climate.lat.toFixed(4)}°, ${climate.lon.toFixed(4)}° · about ${Math.round(climate.elevation)} m elevation.${climate.referenceUrl ? ` <a href="${escapeHtml(climate.referenceUrl)}" target="_blank" rel="noopener noreferrer">${climate.referenceUrl.includes('geonames.org') ? 'Reference location · GeoNames (CC BY 4.0)' : 'Reference location'} ↗</a>` : ''}${climate.referenceNote ? `<br>${escapeHtml(climate.referenceNote)}` : ''}</p>
-    ${mismatch !== null ? `<p class="terrain-warning"><strong>Grid terrain mismatch:</strong> the regional model elevation is ${Math.abs(mismatch).toLocaleString('en-US')} m ${mismatch > 0 ? 'higher' : 'lower'} than this reference point. Grid-based factors may miss local conditions. No elevation correction or extra score penalty is applied.</p>` : ''}
+    ${mismatch !== null ? `<p class="terrain-warning"><strong>Grid terrain mismatch:</strong> the regional model elevation is ${Math.abs(mismatch).toLocaleString('en-US')} m ${mismatch > 0 ? 'higher' : 'lower'} than this reference point. Grid-based factors may miss local conditions.${elevationNote(climate)} The flag adds no score penalty.</p>` : ''}
     ${(['temperature', 'precipitation'] as const).map(variable => {
       const source = climate.sources[variable];
       const records = source.coverage.reduce((sum, month) => sum + month.days, 0);
@@ -249,7 +271,7 @@ export function climateProvenance(climate: CityClimate): string {
         const members = source.stationMembers ? `<details class="source-files"><summary>Agency-documented station history</summary><ul>${source.stationMembers.map(member => `<li><strong>${escapeHtml(member.stationName)} · ${escapeHtml(member.stationId)}</strong><br>${member.start} to ${member.end} · ${Math.round(member.elevation)} m elevation · ${member.lat.toFixed(4)}°, ${member.lon.toFixed(4)}°</li>`).join('')}</ul><a href="${escapeHtml(source.lineageUrl!)}" target="_blank" rel="noopener noreferrer">Agency station history ↗</a><p>The agency’s published site periods are used. Observations are not averaged across sites or filled from neighboring stations; location changes may affect historical distributions.</p></details>` : '';
         context = `<p><a href="${escapeHtml(source.metadataUrl ?? source.lineageUrl ?? source.sourcePage ?? source.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(source.stationName)} ↗</a><br>${escapeHtml(source.provider)} · ${escapeHtml(source.stationId)}</p><p>${source.stationMembers ? 'All station locations within' : 'Station'} ${source.distanceKm.toFixed(1)} km ${source.stationMembers ? 'of' : 'from'} the reference point · ${source.stationMembers ? 'latest station' : 'station'} elevation ${Math.round(source.elevation)} m (${Math.abs(Math.round(source.elevationDifferenceM))} m ${source.elevationDifferenceM < 0 ? 'lower' : 'higher'}).<br>${records.toLocaleString('en-US')} accepted daily observations. Every calendar month has at least ${Math.floor(coverage * 100)}% of the baseline’s days and ${years} qualifying years.</p>${members}${source.qualityNote ? `<p>${escapeHtml(source.qualityNote)}</p>` : ''}${source.attribution ? `<p>${escapeHtml(source.attribution)}</p>` : ''}${source.qualityUrl || source.qualityEvidenceUrl ? `<a href="${escapeHtml(source.qualityUrl ?? source.qualityEvidenceUrl!)}" target="_blank" rel="noopener noreferrer">Agency quality notes ↗</a>` : ''}${source.licenseUrl ? ` <a href="${escapeHtml(source.licenseUrl)}" target="_blank" rel="noopener noreferrer">Source usage terms ↗</a>` : ''}`;
       } else {
-        context = `<p><a href="${escapeHtml(source.sourceUrl)}" target="_blank" rel="noopener noreferrer">NASA POWER / MERRA-2 daily data ↗</a><br>Regional grid estimate · 0.5° × 0.625°. Grid elevation ${Math.round(climate.gridElevation)} m; local coasts and mountains may differ substantially.</p><p><strong>Why a grid estimate?</strong> ${escapeHtml(source.reason)}</p>`;
+        context = `<p><a href="${escapeHtml(source.sourceUrl)}" target="_blank" rel="noopener noreferrer">NASA POWER / MERRA-2 daily data ↗</a><br>Regional grid estimate · 0.5° × 0.625°. Grid elevation ${Math.round(climate.gridElevation)} m; local coasts and mountains may differ substantially.${variable === 'temperature' && gridAdjustmentSummary(source) ? ` ${gridAdjustmentSummary(source)}` : ''}</p><p><strong>Why a grid estimate?</strong> ${escapeHtml(source.reason)}</p>`;
       }
       if (shared[variable].length) {
         const peers = shared[variable].map(name => escapeHtml(destinationName({ name, ...regionMetadata(name) }))).join(', ');

@@ -7,7 +7,7 @@ import { DAY, DEFAULT_WEIGHTS, DEFAULT_TEMPERATURE, WEIGHT_KEYS, comfortableDryC
 import { band, destinationTime, displayedContributions, climateProvenance, rankingRouteLabel, scoreBreakdown } from './format';
 import { climateFor, climateLabel, climateSourceKind, CLIMATE_SOURCE, temperatureFrequency, wetDayFrequency, gridElevationMismatch, sharedGridHistory, climateResolutionLabel } from './climate';
 import { auditDestinations, auditRows, sourceCounts } from './audit';
-import type { ClimateMonth, Weights } from './types';
+import type { CityClimate, ClimateMonth, Weights } from './types';
 
 const boston = ORIGINS.find(city => city.name === 'Boston')!;
 const london = ORIGINS.find(city => city.name === 'London')!;
@@ -247,8 +247,9 @@ describe('travel and scoring', () => {
     expect(ranked.every(result => result.comfortableDryDays >= 0 && result.comfortableDryDays <= result.travel.usable)).toBe(true);
     expect(ranked.slice(0, 3).map(result => result.city.name)).toEqual(['Lima', 'Guadalajara', 'Nouakchott']);
     const puertoVillamil = ranked.find(result => result.city.name === 'Puerto Villamil')!;
-    expect(puertoVillamil.comfortableDryDays).toBeGreaterThan(ranked.find(result => result.city.name === 'Mexico City')!.comfortableDryDays);
-    expect(puertoVillamil.rank).toBe(13);
+    // The Santa Cruz–Isabela boat transfer still leaves most of the trip as comfortable dry days.
+    expect(puertoVillamil.comfortableDryDays).toBeGreaterThan(10);
+    expect(puertoVillamil.rank).toBe(17);
     expect(puertoVillamil.breakdown.contributions.travel).toBeCloseTo(puertoVillamil.travel.factor * puertoVillamil.breakdown.weights.travel);
     expect(puertoVillamil.rank).toBeLessThan(ranked.find(result => result.city.name === 'Sapporo')!.rank);
     expect(scoreBreakdown(puertoVillamil, 'F')).toContain('Santa Cruz to Isabela by boat');
@@ -276,7 +277,7 @@ describe('travel and scoring', () => {
 
   it.each([
     [{ start: '2026-12-18', end: '2026-12-20' }, 'Guadalajara', 480, 3],
-    [{ start: '2026-12-20', end: '2027-01-03' }, 'Lima', 1380, 24],
+    [{ start: '2026-12-20', end: '2027-01-03' }, 'Lima', 1380, 23],
   ] as const)('uses complete costs and preserves unpriced scores for %j', (trip, first, mexicoTotal, miamiRank) => {
     const prices = new Map([
       ['Miami', { airfare: 380, nightlyLodging: 225 }],
@@ -444,6 +445,41 @@ describe('sourced climate baseline', () => {
     expect(gridElevationMismatch(tenerife)).toBeNull();
     expect(Math.abs(gridElevationMismatch(climateFor('Queenstown'))!)).toBeGreaterThan(600);
     expect(climateProvenance(climateFor('Queenstown'))).toContain('Grid terrain mismatch');
+  });
+  it('adjusts grid temperatures for elevation and the measured cold bias in highs', () => {
+    const annual = (name: string) => climateFor(name).months.reduce((sum, month) => sum + month.meanHigh, 0) / 12;
+    const offsets = CLIMATE_SOURCE.gridTemperatureAdjustment.highBiasOffsetC;
+    for (const climate of Object.values(CLIMATE_SOURCE.locations) as CityClimate[]) {
+      const source = climate.sources.temperature;
+      if (source.kind === 'station') {
+        expect(source).not.toHaveProperty('gridAdjustment');
+        continue;
+      }
+      const shift = source.gridAdjustment!;
+      expect(shift.lapseRateCPerKm).toBe(6.5);
+      expect(shift.latitudeBand).toBe(Math.abs(climate.lat) < 25 ? 'tropics' : 'other');
+      if (shift.excludedReason) {
+        expect([shift.elevationDeltaC, shift.highBiasOffsetC]).toEqual([0, 0]);
+        continue;
+      }
+      expect(shift.elevationDeltaC).toBeCloseTo(6.5 * (climate.gridElevation - climate.elevation) / 1000, 2);
+      expect(shift.highBiasOffsetC).toBe(offsets[shift.latitudeBand]);
+    }
+    // Inland grid cells far above or below the city: previously 5–11 °C off observed normals.
+    expect(climateFor('Almaty').months[6].meanHigh).toBeGreaterThan(26);
+    expect(climateFor('Almaty').months[6].meanHigh).toBeLessThan(34);
+    expect(annual('Cali')).toBeGreaterThan(26);
+    expect(annual('Cali')).toBeLessThan(32);
+    expect(climateFor('Amman').months[6].meanHigh).toBeGreaterThan(29);
+    expect(climateFor('Amman').months[6].meanHigh).toBeLessThan(37);
+    // Elevation alone left San Salvador ~2 °C below its observed ~29–30 °C January high.
+    expect(climateFor('San Salvador').months[0].meanHigh).toBeGreaterThan(28.5);
+    // Coastal inversion: a lapse-rate shift would make Lima's winter far too warm.
+    expect(climateFor('Lima').months[6].meanHigh).toBeLessThan(23);
+    expect(climateProvenance(climateFor('Almaty'))).toContain('shifted +10.8 °C');
+    expect(climateProvenance(climateFor('Lima'))).toContain('Not adjusted (reviewed exception)');
+    expect(auditRows('Almaty', 'all')).toContain('highs adjusted +11.6 °C');
+    expect(auditRows('Banff', 'all')).toContain('Station data added');
   });
   it('makes all destinations searchable independently of rankings and source type', () => {
     expect(auditDestinations('', 'all')).toHaveLength(234);

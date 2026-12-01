@@ -46,7 +46,12 @@ export interface StationSource extends SourceBase {
   qualityUrl?: string; qualityEvidenceUrl?: string; licenseUrl?: string; attribution?: string;
   stationMembers?: { stationId: string; stationName: string; lat: number; lon: number; elevation: number; start: string; end: string }[];
 }
-export interface GridSource extends SourceBase { kind: 'grid'; reason: string; seriesSha256?: string }
+/** Temperature corrections applied to grid daily values: elevation for highs and lows, a latitude-band offset for highs. */
+export interface GridAdjustment {
+  lapseRateCPerKm: number; elevationDeltaC: number; highBiasOffsetC: number; latitudeBand: 'tropics' | 'other';
+  gridElevation: number; referenceElevation: number; excludedReason?: string;
+}
+export interface GridSource extends SourceBase { kind: 'grid'; reason: string; seriesSha256?: string; gridAdjustment?: GridAdjustment }
 export type ClimateSource = StationSource | GridSource;
 export type AgencyReviewStatus = 'access-required' | 'request-required' | 'coverage-failed' | 'not-verified' | 'imported';
 export interface AgencyReview { agency: string; note: string; url: string; status?: AgencyReviewStatus; checked?: string }

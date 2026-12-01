@@ -297,7 +297,9 @@
     "agencyReview": {
       "agency": "Environment and Climate Change Canada",
       "note": "The agency-documented Banff station succession qualifies for temperature. Precipitation fails the coverage rules after estimated observations are excluded.",
-      "url": "https://climate.weather.gc.ca/climate_normals/results_1991_2020_e.html?climate_id=3050519#metadata-thread"
+      "url": "https://climate.weather.gc.ca/climate_normals/results_1991_2020_e.html?climate_id=3050519#metadata-thread",
+      "status": "imported",
+      "checked": "2026-11-16"
     }
   },
   {

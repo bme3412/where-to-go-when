@@ -14,6 +14,9 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('grid', ROOT / 'scripts/import-climate.py')
 grid = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(grid)
+spec = importlib.util.spec_from_file_location('adjust', ROOT / 'scripts/adjust-grid-elevation.py')
+adjust = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(adjust)
 
 
 def digest(path):
@@ -63,6 +66,15 @@ def main():
                     grid.validate_calendar(raw['properties']['parameter'])
                     daily_hashes[data['sha256']] = grid.series_fingerprints(raw['properties']['parameter'])
                 assert data.get('seriesSha256') == daily_hashes[data['sha256']][variable], 'Daily series fingerprint does not match raw grid readings'
+                if variable == 'temperature':
+                    shift = data.get('gridAdjustment')
+                    assert shift, f'Missing grid temperature adjustment for {place["name"]}'
+                    elevation_shift, high_offset = adjust.shifts(place['name'], climate)
+                    assert (shift['elevationDeltaC'], shift['highBiasOffsetC'], shift['lapseRateCPerKm']) == (elevation_shift, high_offset, adjust.LAPSE_RATE_C_PER_KM)
+                    rebuilt = adjust.shifted_months(climate, fingerprints[data['sha256']].read_bytes(), elevation_shift, high_offset)
+                    for stored, recomputed in zip(climate['months'], rebuilt):
+                        for key in adjust.TEMPERATURE_FIELDS:
+                            assert stored[key] == recomputed[key], f'Adjusted {key} does not match raw grid series for {place["name"]}'
             for index, cover in enumerate(data['coverage']):
                 assert cover['days'] == climate['months'][index][variable + 'Days']
                 assert cover['expectedDays'] == expected[index]
@@ -124,14 +136,15 @@ def main():
     access_counts = dict(collections.Counter(review['status'] for review in reviewed))
     report = dict(auditedAt=dt.datetime.now(dt.timezone.utc).isoformat(), baseline='1991–2020',
         status='passed', scope=f'All {len(places)} reference points, all {len(cities)} destination coordinates, and every climate factor. Agency routes reviewed for the {len(reviewed)} previously grid-only destinations; source availability research is not exhaustive.',
-        checks=dict(sourceFingerprints=source_checks, dailyGridFingerprints=True, monthDenominators=True, histogramCounts=True, coveragePolicy=True,
+        checks=dict(sourceFingerprints=source_checks, dailyGridFingerprints=True, gridTemperatureAdjustment=True, monthDenominators=True, histogramCounts=True, coveragePolicy=True,
                     stationDistanceAndElevation=True, documentedStationSuccession=True, globeReferenceAlignment=True, agencyReviewCompleteness=True),
         destinationCounts=counts, additions=[dict(name=city[0], source=kind(baseline['locations'][city[0]])) for city in cities if city[0] not in before], comparisonCommit=comparison['sourceCommit'], upgrades=changes, agencyReviewCounts=access_counts, agencyReviews=reviewed,
         findings=[dict(id='reference-areas', status='fixed', detail='Tenerife now explicitly represents El Médano coast; regional names show their reference areas. Remaining grid elevation differences >=300m are flagged.'),
                   dict(id='keyboard-access', status='fixed', detail=f'Searchable Data audit dialog exposes all {len(cities)} destinations independently of ranking, home exclusion and Domestic/International filters; marker labels include provenance.'),
                   dict(id='archive-version', status='fixed', detail='NOAA provenance uses file retrieval dates and hashes; no cached global revision is attributed to independently refreshed files.'),
                   dict(id='precipitation-phase', status='fixed', detail='Frequent precipitation replaces Very rainy; total precipitation includes snow-water equivalent.'),
-                  dict(id='compound-provenance', status='fixed', detail='Every source file and the Banff station succession are inspectable, with explicit manifest hash scope.')],
+                  dict(id='compound-provenance', status='fixed', detail='Every source file and the Banff station succession are inspectable, with explicit manifest hash scope.'),
+                  dict(id='grid-elevation', status='fixed', detail='Grid daily highs and lows are shifted to the reference elevation at 6.5 °C/km, and highs get a latitude-band offset for the grid cold bias measured against station records; all stats are rebuilt from raw series. Lima is excluded because of its coastal inversion. Run scripts/adjust-grid-elevation.py --benchmark for cross-validated error.')],
         limitations=['No station guarantees identical beach, slope or valley exposure.',
                      'Agency quality systems differ; Singapore supplies no per-record quality flag.',
                      'Banff precipitation remains a grid because observed-only coverage fails.',
