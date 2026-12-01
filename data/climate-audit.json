@@ -1,11 +1,12 @@
 {
-  "auditedAt": "2026-11-18T16:44:19.247558+00:00",
+  "auditedAt": "2026-12-01T19:04:50.980314+00:00",
   "baseline": "1991–2020",
   "status": "passed",
   "scope": "All 234 reference points, all 234 destination coordinates, and every climate factor. Agency routes reviewed for the 45 previously grid-only destinations; source availability research is not exhaustive.",
   "checks": {
     "sourceFingerprints": 1259,
     "dailyGridFingerprints": true,
+    "gridTemperatureAdjustment": true,
     "monthDenominators": true,
     "histogramCounts": true,
     "coveragePolicy": true,
@@ -1110,6 +1111,11 @@
       "id": "compound-provenance",
       "status": "fixed",
       "detail": "Every source file and the Banff station succession are inspectable, with explicit manifest hash scope."
+    },
+    {
+      "id": "grid-elevation",
+      "status": "fixed",
+      "detail": "Grid daily highs and lows are shifted to the reference elevation at 6.5 °C/km, and highs get a latitude-band offset for the grid cold bias measured against station records; all stats are rebuilt from raw series. Lima is excluded because of its coastal inversion. Run scripts/adjust-grid-elevation.py --benchmark for cross-validated error."
     }
   ],
   "limitations": [

@@ -202,6 +202,21 @@ export function comfortableDryChance(periods: readonly { days: number; chance: n
     .reduce((tail, chance) => tail + chance, 0), 0), 0, 1);
 }
 
+const hasCrowdSeasons = (city: City) => city.peak.length > 0 || city.shoulder.length > 0;
+const assignedCrowds = (city: City) => Array.from({ length: 12 }, (_, month) =>
+  city.peak.includes(month + 1) ? 0.8 : city.shoulder.includes(month + 1) ? 0.5 : 0.2);
+/**
+ * Monthly mean of the assigned crowd levels of destinations with seasonal estimates, per hemisphere.
+ * Destinations without estimates use this typical level, so missing data neither rewards nor penalizes them.
+ */
+export const TYPICAL_CROWDS: Readonly<Record<'north' | 'south', readonly number[]>> = Object.fromEntries((['north', 'south'] as const).map(hemisphere => {
+  const documented = CITIES.filter(city => hasCrowdSeasons(city) && (city.lat < 0) === (hemisphere === 'south')).map(assignedCrowds);
+  return [hemisphere, Array.from({ length: 12 }, (_, month) => mean(documented.map(levels => levels[month])))];
+})) as Record<'north' | 'south', number[]>;
+export function crowdSeasons(city: City): readonly number[] {
+  return hasCrowdSeasons(city) ? assignedCrowds(city) : TYPICAL_CROWDS[city.lat < 0 ? 'south' : 'north'];
+}
+
 export function scoreCity(city: City, home: Origin, samples: SampledTrip, weights: Weights, events: readonly TripEvent[], temperatureRange: TemperatureRange = DEFAULT_TEMPERATURE, nonstopOnly = false, forecast?: DailyForecast, homeForecast?: DailyForecast): CityScore {
   const temperatureError = validateTemperature(temperatureRange);
   if (temperatureError) throw new RangeError(temperatureError);
@@ -219,8 +234,7 @@ export function scoreCity(city: City, home: Origin, samples: SampledTrip, weight
   const monthlyWet = climate.months.map(wetDayFrequency);
   const monthlyHome = homeClimate.months.map(month => month.meanHigh);
   const relevantEvents = events.filter(event => event.cities.has(city.name) || Boolean(city.region && event.cities.has(city.region)));
-  const hasCrowdSeasons = city.peak.length > 0 || city.shoulder.length > 0;
-  const crowds = Array.from({ length: 12 }, (_, month) => city.peak.includes(month + 1) ? 0.8 : city.shoulder.includes(month + 1) || !hasCrowdSeasons ? 0.5 : 0.2);
+  const crowds = crowdSeasons(city);
   const eventNames = new Set<string>();
   const dealbreakers = new Set<Dealbreaker>();
   const highs: number[] = [], lows: number[] = [], homeHighs: number[] = [], rains: number[] = [], crowdLevels: number[] = [], wetLevels: number[] = [], weatherFits: number[] = [], comfortFits: number[] = [];

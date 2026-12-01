@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { ORIGINS } from './data/origins';
 import { DAY, DEFAULT_WEIGHTS, rankCities, sampleDays, scoreCities, scoreCity, tripEvents } from './scoring';
-import { monthlySeasonalScores, rankSeasonalAreas, seasonalScore, seasonalTitle } from './seasonal';
+import { monthlySeasonalScores, rankSeasonalAreas, seasonalScore, seasonalTitle, timingFit, TIMING_GATE, TIMING_SHORTFALL } from './seasonal';
 
 const trip = { start: '2026-12-20', end: '2027-01-03' };
 const scores = scoreCities(trip, ORIGINS.find(o => o.name === 'Boston')!).map(seasonalScore);
@@ -63,4 +63,41 @@ it('gives partial credit for a brief daytime shower on a wet beach forecast day'
   expect(result.seasonal!.dryDaylightHours).toBe(11);
   const urban = scores.find(r => r.city.name === 'London')!;
   expect(seasonalScore({ ...urban, weatherPeriods: [period] }).seasonal!.points.experience).toBe(0);
+});
+
+// What users see: area-deduplicated seasonal rankings. Update deliberately when the model changes.
+it.each([
+  ['Boston', '2026-12-20', '2027-01-03', ['Mexico City', 'San Salvador', 'Guadalajara', 'Doha', 'Abu Dhabi']],
+  ['Boston', '2027-04-10', '2027-04-16', ['Aruba', 'Miami', 'Lima', 'Las Vegas', 'Athens']],
+  ['Boston', '2027-07-10', '2027-07-23', ['Aruba', 'San Diego', 'San Francisco', 'Galápagos', 'Porto']],
+  ['London', '2027-10-10', '2027-10-16', ['Athens', 'Lima', 'Tenerife', 'Galápagos', 'Tashkent']],
+] as const)('pins the visible top five from %s for %s to %s', (home, start, end, expected) => {
+  const origin = ORIGINS.find(o => o.name === home)!;
+  const ranked = rankSeasonalAreas(scoreCities({ start, end }, origin).map(seasonalScore));
+  expect(ranked.slice(0, 5).map(seasonalTitle)).toEqual(expected);
+  expect(ranked.every((r, i) => i === 0 || ranked[i - 1].score >= r.score)).toBe(true);
+});
+
+it('gives full timing credit to a place that is as good now as in its best month', () => {
+  expect(timingFit([0.9, 0.9, 0.9], 0.9, 0.9)).toBe(1);
+  // Off-peak: linear in the shortfall from the best month.
+  expect(timingFit([0.4, 0.9], 0.75, 0.75)).toBeCloseTo(1 - 0.15 / TIMING_SHORTFALL);
+  expect(timingFit([0.2, 0.9], 0.5, 0.5)).toBe(0);
+  // Poor absolute conditions gate the credit even at the place's best time.
+  expect(timingFit([0.2, 0.2], 0.2, 0.2)).toBeCloseTo(0.2 / TIMING_GATE);
+  expect(timingFit([0.9], 0.9, 0)).toBe(0);
+  // A good place all year is not penalized against a peaky place at its peak.
+  const steady = scores.find(r => r.city.name === 'Honolulu')!;
+  expect(steady.seasonal!.points.timing).toBeGreaterThan(20);
+});
+
+it('scores beach-first destinations against beach comfort and dry daylight hours', () => {
+  for (const name of ['Santorini', 'Rio de Janeiro', 'Nice', 'Cape Cod', 'Salvador', 'Aqaba']) {
+    const result = scores.find(r => r.city.name === name)!;
+    expect(result.seasonal!.experience).toBe('coast');
+    expect(result.seasonal!.dryDaylightHours).toBeGreaterThan(0);
+  }
+  for (const name of ['Barcelona', 'Sydney', 'Lisbon', 'San Diego']) {
+    expect(scores.find(r => r.city.name === name)!.seasonal!.experience).toBe('sightseeing');
+  }
 });

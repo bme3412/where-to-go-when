@@ -1,7 +1,7 @@
 import { destinationName } from './regions';
 import { CITIES } from './data/cities';
 import { AGENCY_STATUS_LABELS, climateFor, climateLabel, climateSourceKind, gridElevationMismatch } from './climate';
-import { displayCountry, escapeHtml } from './format';
+import { displayCountry, escapeHtml, signedDegrees } from './format';
 import type { AgencyReviewStatus, ClimateSource } from './types';
 
 export type AuditFilter = 'all' | 'station' | 'mixed' | 'grid' | AgencyReviewStatus;
@@ -18,7 +18,9 @@ export function auditDestinations(query: string, filter: AuditFilter) {
   }).sort((a, b) => a.name.localeCompare(b.name));
 }
 
-const factor = (source: ClimateSource): string => source.kind === 'grid' ? 'Regional grid estimate'
+const factor = (source: ClimateSource): string => source.kind === 'grid'
+  ? `Regional grid estimate${!source.gridAdjustment ? '' : source.gridAdjustment.excludedReason ? ' · not adjusted'
+    : ` · highs adjusted ${signedDegrees(source.gridAdjustment.elevationDeltaC + source.gridAdjustment.highBiasOffsetC)}`}`
   : `${source.stationName} · ${Math.floor(Math.min(...source.coverage.map(month => month.days / month.expectedDays)) * 100)}% minimum monthly coverage`;
 
 export function auditRows(query: string, filter: AuditFilter): string {
